@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Schatkist van Sinterklaas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Kalam:wght@400;700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   De Schatkist van Sinterklaas
+   Ouders: open deze pagina met  #instellen  achter de link (of houd de
+   mijter bovenaan 2 seconden ingedrukt) om de code en de brief aan te passen.
+   ===================================================================== */
+:root{
+  --night:#150a1e;
+  --plum:#3d1238;
+  --red:#c0141f;
+  --red-d:#7d0a12;
+  --gold:#f5c95a;
+  --gold-d:#b5832a;
+  --cream:#fff3d6;
+  --ink:#3b230e;
+  --w:min(300px, 76vw);
+  --lidh:calc(var(--w) * .34);
+  --bodyh:calc(var(--w) * .5);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  min-height:100vh;min-height:100dvh;
+  background:radial-gradient(120% 80% at 50% 0%, var(--plum) 0%, var(--night) 65%) fixed, var(--night);
+  color:var(--cream);
+  font-family:'Nunito',system-ui,sans-serif;
+  overflow-x:hidden;
+  -webkit-tap-highlight-color:transparent;
+}
+button{font-family:inherit}
+#sterren{position:fixed;inset:0;pointer-events:none;z-index:0}
+.ster{position:absolute;border-radius:50%;background:#fff;opacity:.2;animation:twinkle var(--d) ease-in-out infinite}
+@keyframes twinkle{50%{opacity:1}}
+
+main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:24px 16px 40px;text-align:center}
+.mijter{width:52px;height:64px;display:block;margin:0 auto 6px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+h1{font-family:'Berkshire Swash',Georgia,serif;font-weight:400;color:var(--gold);font-size:clamp(1.8rem,6vw,2.8rem);margin:0 0 10px;line-height:1.15;
+   text-shadow:0 3px 0 var(--red-d),0 0 24px rgba(245,201,90,.35)}
+.intro{max-width:520px;margin:0 auto;font-size:1.08rem;line-height:1.5;opacity:.92}
+.geluid{position:fixed;top:12px;right:12px;z-index:30;width:44px;height:44px;border-radius:50%;border:2px solid rgba(245,201,90,.5);
+        background:rgba(0,0,0,.25);color:var(--gold);font-size:1.2rem;cursor:pointer}
+
+/* ---------- Scène met de kist ---------- */
+.scene{position:relative;height:calc(var(--lidh) + var(--bodyh) + 170px);display:flex;justify-content:center;align-items:flex-end;overflow-x:clip}
+.stralen{position:absolute;left:50%;bottom:calc(var(--bodyh) + 24px - 320px);width:640px;height:640px;margin-left:-320px;
+         opacity:0;transform:scale(.3);transition:opacity 1.4s, transform 1.8s cubic-bezier(.2,.9,.3,1);pointer-events:none}
+.stralen i{position:absolute;inset:0;border-radius:50%;
+           background:repeating-conic-gradient(rgba(255,214,110,.5) 0 7deg, transparent 7deg 18deg);
+           -webkit-mask:radial-gradient(circle, #000 0, transparent 66%);mask:radial-gradient(circle, #000 0, transparent 66%);
+           animation:draai 40s linear infinite}
+@keyframes draai{to{transform:rotate(360deg)}}
+.scene.open .stralen{opacity:1;transform:scale(1)}
+
+.kist{position:relative;width:var(--w);margin-bottom:24px;perspective:700px;perspective-origin:50% -60%;z-index:1}
+.kist::after{content:'';position:absolute;left:-8%;right:-8%;bottom:-20px;height:30px;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);z-index:-1}
+
+/* Dicht: de bolle voorkant van het deksel. Open: die klapt plat weg (0 -> 90 graden)
+   en daarna komt de binnenkant van het deksel omhoog (90 -> 16 graden). */
+.deksel{position:relative;height:var(--lidh);transform-origin:50% 100%;z-index:2;
+        transition:transform .45s ease-in, opacity 0s .45s}
+.kist.open .deksel{transform:rotateX(90deg);opacity:0}
+.deksel .vlak{position:absolute;inset:0;border:4px solid var(--gold-d);border-radius:48% 48% 8px 8px / 95% 95% 8px 8px}
+.binnen{position:absolute;left:0;right:0;top:calc(var(--lidh) * -.3);height:calc(var(--lidh) * 1.3);z-index:2;
+        transform-origin:50% 100%;transform:rotateX(90deg);opacity:0;
+        border:5px solid var(--gold-d);border-radius:14px 14px 4px 4px;
+        background:
+          linear-gradient(to top, rgba(255,215,120,.55), transparent 45%),
+          repeating-linear-gradient(90deg, transparent 0 26px, rgba(0,0,0,.3) 26px 28px),
+          linear-gradient(#3a1f0c, #24120a);
+        box-shadow:inset 0 0 0 4px rgba(245,201,90,.35);
+        transition:transform 1.2s cubic-bezier(.25,1.5,.5,1) .45s, opacity 0s .45s}
+.kist.open .binnen{transform:rotateX(16deg);opacity:1}
+.deksel .voor{
+  background:
+    linear-gradient(90deg, transparent 13%, var(--gold) 13%, #ffe39a 15.5%, var(--gold-d) 18%, transparent 18%,
+                    transparent 82%, var(--gold-d) 82%, #ffe39a 84.5%, var(--gold) 87%, transparent 87%),
+    linear-gradient(180deg, rgba(255,255,255,.2), transparent 45%),
+    repeating-linear-gradient(90deg, transparent 0 26px, rgba(0,0,0,.18) 26px 28px),
+    linear-gradient(#a8652f, #6e3d18);
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.25)}
+
+.licht{position:absolute;left:-12%;right:-12%;bottom:calc(var(--bodyh) - 4px);height:300px;z-index:3;pointer-events:none;
+       background:linear-gradient(to top, rgba(255,230,150,.95), rgba(255,210,110,.35) 45%, transparent);
+       clip-path:polygon(20% 100%, 80% 100%, 100% 0, 0 0);filter:blur(5px);
+       opacity:0;transform-origin:bottom;transform:scaleY(.15);transition:opacity .9s .45s, transform 1.3s .45s}
+.kist.open .licht{opacity:.85;transform:scaleY(1)}
+.mond{position:absolute;left:5%;right:5%;top:calc(var(--lidh) - 14px);height:28px;border-radius:50%;z-index:3;opacity:0;transition:opacity .6s .35s;
+      background:radial-gradient(ellipse at 50% 60%, #fff0b8 0%, #f5c95a 35%, #4a250c 80%)}
+.kist.open .mond{opacity:1}
+
+.rol{position:absolute;left:50%;top:calc(var(--lidh) + 4px);width:34%;height:calc(var(--bodyh) * .8);z-index:3;
+     transform:translateX(-50%);transition:transform 1.4s cubic-bezier(.2,.9,.3,1.2)}
+.rol::before,.rol::after{content:'';position:absolute;left:0;right:0;height:18px;border-radius:9px;background:linear-gradient(#d6a95f,#8a5a22);box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.rol::before{top:0}.rol::after{bottom:0}
+.rol .papier{position:absolute;top:9px;bottom:9px;left:8%;right:8%;background:linear-gradient(90deg,#e6cf98,#fff4d8 45%,#e9d39c)}
+.rol .lint{position:absolute;left:8%;right:8%;top:50%;height:12px;margin-top:-6px;background:var(--red)}
+.rol .zegel{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;
+            background:radial-gradient(circle at 35% 35%, #e3343d, #8d0b13);color:var(--gold);font:400 17px/30px 'Berkshire Swash',serif;text-align:center}
+.kist.rol-op .rol{transform:translate(-50%, calc(var(--bodyh) * -.95))}
+
+.romp{position:relative;height:var(--bodyh);z-index:4;border:4px solid var(--gold-d);border-top-width:6px;border-radius:6px 6px 14px 14px;
+  background:
+    linear-gradient(90deg, transparent 13%, var(--gold) 13%, #ffe39a 15.5%, var(--gold-d) 18%, transparent 18%,
+                    transparent 82%, var(--gold-d) 82%, #ffe39a 84.5%, var(--gold) 87%, transparent 87%),
+    repeating-linear-gradient(180deg, transparent 0 30px, rgba(0,0,0,.22) 30px 32px),
+    linear-gradient(#8f5226, #5a300f);
+  box-shadow:inset 0 10px 18px rgba(0,0,0,.35), 0 12px 30px rgba(0,0,0,.5)}
+
+.slot{position:absolute;left:50%;top:calc(var(--lidh) - 30px);width:60px;z-index:6;transform:translateX(-50%);transform-origin:50% 0}
+.beugel{width:38px;height:38px;margin:0 auto -12px;border:9px solid #d4d8de;border-bottom:0;border-radius:22px 22px 0 0;
+        transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.slotlijf{position:relative;height:52px;border-radius:10px;border:2px solid #7a4e0c;
+          background:linear-gradient(160deg,#ffe08a,#e0a83a 55%,#a26c16);
+          box-shadow:0 6px 14px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.6)}
+.slotlijf::before{content:'';position:absolute;left:50%;top:12px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:#3b230e}
+.slotlijf::after{content:'';position:absolute;left:50%;top:21px;width:6px;height:17px;margin-left:-3px;background:#3b230e;border-radius:0 0 3px 3px}
+.slot.los .beugel{transform:translateY(-14px)}
+.slot.val{animation:val 1s cubic-bezier(.5,0,.9,.6) forwards}
+@keyframes val{
+  0%{transform:translateX(-50%)}
+  20%{transform:translate(-50%,-8px) rotate(-8deg)}
+  100%{transform:translate(-35%,150px) rotate(40deg);opacity:0}}
+.slot.wiebel{animation:wiebel .5s}
+@keyframes wiebel{
+  0%,100%{transform:translateX(-50%) rotate(0)}
+  20%{transform:translateX(-50%) rotate(-14deg)}
+  40%{transform:translateX(-50%) rotate(12deg)}
+  60%{transform:translateX(-50%) rotate(-7deg)}
+  80%{transform:translateX(-50%) rotate(4deg)}}
+.kist.schud{animation:schud .5s}
+@keyframes schud{
+  0%,100%{transform:none}
+  15%{transform:translateX(-10px) rotate(-1.5deg)}
+  30%{transform:translateX(9px) rotate(1.2deg)}
+  45%{transform:translateX(-7px)}
+  60%{transform:translateX(5px)}
+  75%{transform:translateX(-3px)}}
+
+/* ---------- Cijferwielen ---------- */
+.wielen{display:grid;grid-template-columns:repeat(8,auto);justify-content:center;gap:10px;margin:6px auto 22px;transition:opacity .6s, transform .6s}
+@media (max-width:560px){.wielen{grid-template-columns:repeat(4,auto);gap:12px 16px}}
+.wiel{display:flex;flex-direction:column;align-items:center;gap:5px}
+.wiel .letter{font-family:'Berkshire Swash',Georgia,serif;color:var(--gold);font-size:1.5rem;line-height:1;text-shadow:0 2px 0 var(--red-d)}
+.pijl{width:50px;height:36px;border:0;border-radius:10px;background:rgba(245,201,90,.15);color:var(--gold);font-size:1rem;cursor:pointer;touch-action:manipulation}
+.pijl:hover{background:rgba(245,201,90,.3)}
+.pijl:active{transform:scale(.9)}
+.cijfer{position:relative;width:50px;height:66px;padding:0;border-radius:12px;overflow:hidden;cursor:pointer;touch-action:manipulation;
+        border:3px solid var(--gold-d);color:var(--ink);font:900 2.4rem/60px 'Nunito',system-ui,sans-serif;
+        background:linear-gradient(#d4c094, #fff8e6 30%, #fff8e6 70%, #d4c094);
+        box-shadow:inset 0 4px 8px rgba(0,0,0,.25), 0 4px 10px rgba(0,0,0,.4)}
+.cijfer span{display:block}
+.cijfer span.op{animation:op .18s ease-out}
+.cijfer span.neer{animation:neer .18s ease-out}
+@keyframes op{from{transform:translateY(60%);opacity:0}}
+@keyframes neer{from{transform:translateY(-60%);opacity:0}}
+.wiel.actief .cijfer{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,201,90,.45), 0 0 18px rgba(245,201,90,.6), inset 0 4px 8px rgba(0,0,0,.25)}
+
+.knop{font:900 1.25rem 'Nunito',system-ui,sans-serif;color:#fff;cursor:pointer;touch-action:manipulation;
+      background:linear-gradient(#e0262f,var(--red-d));border:3px solid var(--gold);border-radius:999px;padding:14px 36px;
+      box-shadow:0 6px 0 #4d060b, 0 10px 24px rgba(0,0,0,.45);transition:opacity .6s, transform .1s}
+.knop:active{transform:translateY(4px);box-shadow:0 2px 0 #4d060b, 0 6px 14px rgba(0,0,0,.45)}
+.status{min-height:1.6em;margin:16px 0 0;font-weight:700;color:var(--gold);font-size:1.08rem}
+main.opgelost .wielen, main.opgelost #openKnop{opacity:0;transform:scale(.9);pointer-events:none}
+#herlees{margin-top:-120px}
+
+/* ---------- Vallende pepernoten ---------- */
+.pepernoot,.snipper{position:fixed;top:-30px;z-index:40;pointer-events:none;animation:vallen linear forwards}
+.pepernoot{border-radius:50%;background:radial-gradient(circle at 35% 30%, #dca065, #9a5a26 60%, #6b3a15);box-shadow:inset -2px -2px 3px rgba(0,0,0,.3)}
+.snipper{border-radius:2px}
+@keyframes vallen{to{transform:translateY(calc(100vh + 60px)) rotate(var(--r))}}
+
+/* ---------- De brief ---------- */
+.overlay{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(10,4,16,.72);
+         -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.overlay[hidden]{display:none}
+#brief{opacity:0;pointer-events:none;transition:opacity .6s}
+#brief.toon{opacity:1;pointer-events:auto}
+.brief-wrap{position:relative;width:100%;max-width:540px;transform:scaleY(.03);transition:transform 1.1s cubic-bezier(.2,.9,.25,1.05) .25s}
+#brief.toon .brief-wrap{transform:scaleY(1)}
+.brief-wrap::before,.brief-wrap::after{content:'';position:absolute;left:-14px;right:-14px;height:24px;border-radius:12px;z-index:1;
+  background:linear-gradient(#d6a95f,#8a5a22);box-shadow:0 3px 6px rgba(0,0,0,.4)}
+.brief-wrap::before{top:-12px}.brief-wrap::after{bottom:-12px}
+.perkament{max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow:auto;padding:40px 32px 28px;text-align:left;
+  color:var(--ink);font-family:'Kalam','Comic Sans MS',cursive;font-size:1.3rem;line-height:1.55;
+  background:radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.55), transparent 60%),
+             radial-gradient(ellipse at 80% 90%, rgba(150,95,30,.22), transparent 55%), #f4e3b5;
+  box-shadow:0 20px 50px rgba(0,0,0,.6), inset 0 0 40px rgba(140,90,30,.35)}
+.perkament h2{font-family:'Berkshire Swash',Georgia,serif;font-weight:400;color:var(--red-d);font-size:1.9rem;margin:0 0 12px}
+.perkament p{margin:0;white-space:pre-line}
+.ondertekening{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:22px;font-weight:700;font-size:1.45rem;color:var(--red-d)}
+.ondertekening svg{width:34px;height:42px}
+.brief-knoppen{text-align:center;margin-top:22px}
+.klein{font:700 1rem 'Nunito',system-ui,sans-serif;padding:10px 22px;border-radius:999px;cursor:pointer;border:2px solid var(--gold-d);background:#fff8e6;color:var(--ink)}
+
+/* ---------- Instellingen (voor ouders) ---------- */
+.paneel{width:100%;max-width:560px;max-height:calc(100dvh - 32px);overflow:auto;background:#fff8e6;color:var(--ink);border-radius:16px;padding:24px;text-align:left;
+        border:3px solid var(--gold);box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.paneel h2{font-family:'Berkshire Swash',Georgia,serif;font-weight:400;color:var(--red-d);margin:0 0 4px;font-size:1.7rem}
+.paneel .uitleg{margin:0 0 16px;font-size:.95rem;opacity:.8}
+.paneel label{display:block;font-weight:700;margin:14px 0 4px}
+.paneel label small{font-weight:400;opacity:.7}
+.paneel input,.paneel textarea{width:100%;font:1rem 'Nunito',system-ui,sans-serif;padding:10px 12px;border-radius:10px;border:2px solid #d9c49a;background:#fff;color:var(--ink)}
+.paneel input:focus,.paneel textarea:focus{outline:none;border-color:var(--red)}
+.paneel textarea{min-height:130px;resize:vertical}
+#fCode{font:900 1.6rem 'Nunito',monospace;letter-spacing:.35em}
+.codehulp{display:grid;grid-template-columns:repeat(8,1fr);text-align:center;font-weight:900;color:var(--red-d);margin-top:4px;letter-spacing:0}
+.paneel .rij{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.paneel .rij button{font:700 1rem 'Nunito',system-ui,sans-serif;padding:10px 16px;border-radius:10px;cursor:pointer;border:2px solid var(--gold-d);background:#fff;color:var(--ink)}
+.paneel .rij button.hoofd{background:var(--red);border-color:var(--red-d);color:#fff}
+.melding{min-height:1.4em;margin:12px 0 0;font-weight:700}
+.melding.fout{color:var(--red)}
+.melding.goed{color:#2e7d32}
+
+/* ---------- Printbare cijferkaartjes ---------- */
+#kaartjes{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff !important;color:#000}
+  body > *:not(#kaartjes){display:none !important}
+  #kaartjes{display:grid;grid-template-columns:1fr 1fr;gap:8mm}
+  .kaart{height:60mm;border:2px dashed #888;border-radius:6mm;display:flex;flex-direction:column;align-items:center;justify-content:center;break-inside:avoid;page-break-inside:avoid}
+  .kaart .kl{font-family:'Berkshire Swash',Georgia,serif;font-size:20pt;color:#b3121f}
+  .kaart .kc{font:900 66pt/1 'Nunito',Arial,sans-serif;color:#000}
+  .kaart .kv{font-size:10pt;color:#555;margin-top:2mm}
+}
+</style>
+</head>
+<body>
+<div id="sterren" aria-hidden="true"></div>
+<button class="geluid" id="geluid" type="button" aria-label="Geluid aan of uit">🔊</button>
+
+<main id="spel">
+  <svg class="mijter" id="mijter" viewBox="0 0 60 74" aria-hidden="true">
+    <path d="M8 70 L8 32 C8 18 18 8 30 2 C42 8 52 18 52 32 L52 70 Z" fill="#c0141f" stroke="#f5c95a" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M8 60 H52" stroke="#f5c95a" stroke-width="6"/>
+    <path d="M30 16 V46 M20 27 H40" stroke="#f5c95a" stroke-width="5" stroke-linecap="round"/>
+  </svg>
+  <h1 id="titel">De Schatkist van Sinterklaas</h1>
+  <p class="intro" id="intro"></p>
+
+  <div class="scene" id="scene">
+    <div class="stralen" aria-hidden="true"><i></i></div>
+    <div class="kist" id="kist" aria-hidden="true">
+      <div class="binnen"></div>
+      <div class="deksel"><div class="vlak voor"></div></div>
+      <div class="licht"></div>
+      <div class="mond"></div>
+      <div class="rol"><div class="papier"></div><div class="lint"></div><div class="zegel">S</div></div>
+      <div class="romp"></div>
+      <div class="slot" id="slot"><div class="beugel"></div><div class="slotlijf"></div></div>
+    </div>
+  </div>
+
+  <div class="wielen" id="wielen" role="group" aria-label="Cijferslot A tot en met H"></div>
+  <button class="knop" id="openKnop" type="button">Open de kist!</button>
+  <button class="knop" id="herlees" type="button" hidden>📜 Lees de brief nog eens</button>
+  <p class="status" id="status" aria-live="polite"></p>
+</main>
+
+<!-- De brief die uit de kist komt -->
+<div class="overlay" id="brief" role="dialog" aria-modal="true" aria-labelledby="aanhef">
+  <div class="brief-wrap">
+    <div class="perkament">
+      <h2 id="aanhef"></h2>
+      <p id="bericht"></p>
+      <div class="ondertekening">
+        <span id="ondertekening"></span>
+        <svg viewBox="0 0 60 74" aria-hidden="true">
+          <path d="M8 70 L8 32 C8 18 18 8 30 2 C42 8 52 18 52 32 L52 70 Z" fill="#c0141f" stroke="#b5832a" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M8 60 H52" stroke="#b5832a" stroke-width="6"/>
+          <path d="M30 16 V46 M20 27 H40" stroke="#f5c95a" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brief-knoppen"><button class="klein" id="sluitBrief" type="button">Sluiten</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Instellingen voor ouders: open met #instellen -->
+<div class="overlay" id="instellen" hidden>
+  <form class="paneel" id="form" autocomplete="off">
+    <h2>Instellingen voor Sint &amp; Piet</h2>
+    <p class="uitleg">Wordt alleen op dit apparaat bewaard. Laat de kinderen niet meekijken!</p>
+
+    <label for="fCode">Geheime code <small>(8 cijfers, voor A t/m H)</small></label>
+    <input id="fCode" name="code" inputmode="numeric" maxlength="8" pattern="[0-9]{8}">
+    <div class="codehulp" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span></div>
+
+    <label for="fTitel">Titel</label>
+    <input id="fTitel" name="titel">
+
+    <label for="fIntro">Uitleg voor de kinderen</label>
+    <textarea id="fIntro" name="intro" style="min-height:80px"></textarea>
+
+    <label for="fAanhef">Aanhef van de brief</label>
+    <input id="fAanhef" name="aanhef">
+
+    <label for="fBericht">De brief <small>(vertel hier waar de zak staat!)</small></label>
+    <textarea id="fBericht" name="bericht"></textarea>
+
+    <label for="fOnder">Ondertekening</label>
+    <input id="fOnder" name="ondertekening">
+
+    <div class="rij">
+      <button type="submit" class="hoofd">Opslaan</button>
+      <button type="button" id="printKnop">🖨️ Cijferkaartjes printen</button>
+      <button type="button" id="testKnop">Kist weer op slot</button>
+      <button type="button" id="standaardKnop">Standaard</button>
+      <button type="button" id="terugKnop">Naar het spel →</button>
+    </div>
+    <p class="melding" id="melding" aria-live="polite"></p>
+  </form>
+</div>
+
+<div id="kaartjes"></div>
+
+<script>
+(() => {
+  // ===================== STANDAARDINSTELLINGEN =====================
+  // Je kunt deze hier aanpassen, of via de pagina met #instellen.
+  const DEFAULTS = {
+    code: '58140273',
+    titel: 'De Schatkist van Sinterklaas',
+    intro: 'Sinterklaas en Piet hebben overal in huis cijfers verstopt. Vind de cijfers A tot en met H, zet ze op het slot en open de kist!',
+    aanhef: 'Lieve kinderen,',
+    bericht: 'Wat knap dat jullie alle cijfers hebben gevonden!\n\nPiet heeft de zak met cadeautjes verstopt achter de gordijnen in de woonkamer.\n\nVeel plezier met uitpakken en een fijne pakjesavond!',
+    ondertekening: 'Sint & Piet'
+  };
+  // =================================================================
+
+  const KEY = 'sinterklaas-schatkist-v1';
+  const LETTERS = ['A','B','C','D','E','F','G','H'];
+  const $ = s => document.querySelector(s);
+
+  function laad() {
+    try { return { ...DEFAULTS, ...(JSON.parse(localStorage.getItem(KEY) || 'null') || {}) }; }
+    catch (e) { return { ...DEFAULTS }; }
+  }
+  function bewaar(c) {
+    try { localStorage.setItem(KEY, JSON.stringify(c)); return true; } catch (e) { return false; }
+  }
+  let cfg = laad();
+
+  // ---------- Geluid (geen bestanden nodig) ----------
+  let ac = null, geluidAan = true;
+  function audio() {
+    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+  function toon(freq, dur, type = 'sine', vol = .15, wanneer = 0) {
+    if (!geluidAan) return;
+    const a = audio(); if (!a) return;
+    const t = a.currentTime + wanneer, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + .01);
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + .05);
+  }
+  const sfx = {
+    tik()     { toon(1500, .035, 'square', .035); },
+    fout()    { toon(190, .25, 'sawtooth', .07); toon(140, .4, 'sawtooth', .07, .18); },
+    klik()    { toon(900, .05, 'square', .08); toon(600, .09, 'square', .06, .07); },
+    fanfare() { [523, 659, 784, 1047].forEach((f, i) => toon(f, .35, 'triangle', .16, i * .13));
+                toon(1047, 1.1, 'triangle', .13, .6); toon(1319, 1.1, 'sine', .07, .6); toon(784, 1.1, 'sine', .06, .6); }
+  };
+  $('#geluid').addEventListener('click', () => {
+    geluidAan = !geluidAan;
+    $('#geluid').textContent = geluidAan ? '🔊' : '🔇';
+  });
+
+  // ---------- Sterrenhemel ----------
+  const sterren = $('#sterren');
+  for (let i = 0; i < 70; i++) {
+    const s = document.createElement('i');
+    const z = Math.random() < .15 ? 3 : 2;
+    s.className = 'ster';
+    s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;width:${z}px;height:${z}px;--d:${2+Math.random()*4}s;animation-delay:${-Math.random()*5}s`;
+    sterren.appendChild(s);
+  }
+
+  // ---------- Teksten ----------
+  function toonTeksten() {
+    $('#titel').textContent = cfg.titel;
+    $('#intro').textContent = cfg.intro;
+    document.title = cfg.titel;
+  }
+  toonTeksten();
+
+  // ---------- Cijferwielen ----------
+  const spel = $('#spel'), kist = $('#kist'), scene = $('#scene'), slot = $('#slot');
+  const waarden = LETTERS.map(() => 0);
+  let actief = 0, bezig = false, isOpen = false;
+
+  const wielen = LETTERS.map((L, i) => {
+    const w = document.createElement('div');
+    w.className = 'wiel';
+    w.innerHTML =
+      `<div class="letter">${L}</div>` +
+      `<button class="pijl" type="button" aria-label="Cijfer ${L} hoger">▲</button>` +
+      `<button class="cijfer" type="button" aria-label="Cijfer ${L}"><span>0</span></button>` +
+      `<button class="pijl" type="button" aria-label="Cijfer ${L} lager">▼</button>`;
+    const [op, cijfer, neer] = w.querySelectorAll('button');
+    op.addEventListener('click', () => { zetActief(i); verander(i, +1); });
+    cijfer.addEventListener('click', () => { zetActief(i); verander(i, +1); });
+    neer.addEventListener('click', () => { zetActief(i); verander(i, -1); });
+    $('#wielen').appendChild(w);
+    return w;
+  });
+
+  function zetActief(i) {
+    actief = Math.max(0, Math.min(7, i));
+    wielen.forEach((w, j) => w.classList.toggle('actief', j === actief));
+  }
+  function teken(i, richting) {
+    const span = document.createElement('span');
+    span.textContent = waarden[i];
+    if (richting) span.className = richting > 0 ? 'op' : 'neer';
+    const c = wielen[i].querySelector('.cijfer');
+    c.replaceChildren(span);
+    c.setAttribute('aria-label', `Cijfer ${LETTERS[i]}: ${waarden[i]}`);
+  }
+  function verander(i, d) {
+    if (bezig || isOpen) return;
+    waarden[i] = (waarden[i] + d + 10) % 10;
+    teken(i, d); sfx.tik(); zegt('');
+  }
+  function zet(i, v) {
+    if (bezig || isOpen) return;
+    const d = v >= waarden[i] ? 1 : -1;
+    waarden[i] = v; teken(i, d); sfx.tik(); zegt('');
+  }
+  zetActief(0);
+
+  function zegt(t) { $('#status').textContent = t; }
+
+  // ---------- Proberen ----------
+  const FOUT = [
+    'Hoho, dat is nog niet de goede code!',
+    'De kist blijft dicht... zoek nog eens goed!',
+    'Piet zegt: bijna! Kijk alle cijfers nog eens na.',
+    'Oei, het slot wil niet open. Klopt elk cijfer wel?',
+    'Sinterklaas schudt zijn hoofd... probeer het nog eens!'
+  ];
+  let laatsteFout = -1;
+  function probeer() {
+    if (bezig || isOpen) return;
+    audio();
+    if (waarden.join('') === String(cfg.code)) openKist();
+    else fout();
+  }
+  function fout() {
+    sfx.fout();
+    let n; do { n = Math.floor(Math.random() * FOUT.length); } while (n === laatsteFout);
+    laatsteFout = n;
+    zegt(FOUT[n]);
+    herstart(kist, 'schud'); herstart(slot, 'wiebel');
+  }
+  function herstart(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+
+  const timers = [];
+  const later = (ms, f) => timers.push(setTimeout(f, ms));
+
+  function openKist() {
+    bezig = true;
+    kist.classList.remove('schud'); slot.classList.remove('wiebel');
+    spel.classList.add('opgelost');
+    zegt('Klik... het slot gaat open!');
+    sfx.klik();
+    slot.classList.add('los');
+    later(650,  () => slot.classList.add('val'));
+    later(1150, () => { kist.classList.add('open'); scene.classList.add('open'); sfx.fanfare(); zegt('Hoera!'); });
+    later(1500, regen);
+    later(2300, () => kist.classList.add('rol-op'));
+    later(3800, () => { bezig = false; isOpen = true; zegt(''); $('#herlees').hidden = false; toonBrief(); });
+  }
+
+  function regen() {
+    const kleuren = ['#f5c95a', '#c0141f', '#fff3d6', '#e8a33d'];
+    for (let i = 0; i < 90; i++) {
+      const el = document.createElement('div');
+      const noot = i % 3 !== 0;
+      el.className = noot ? 'pepernoot' : 'snipper';
+      const maat = noot ? 10 + Math.random() * 10 : 6 + Math.random() * 6;
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.width = maat + 'px';
+      el.style.height = (noot ? maat * .85 : maat * 1.6) + 'px';
+      if (!noot) el.style.background = kleuren[i % kleuren.length];
+      el.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
+      el.style.animationDuration = (2.8 + Math.random() * 3) + 's';
+      el.style.animationDelay = (Math.random() * 1.8) + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 9000);
+    }
+  }
+
+  function sluitKist() {
+    timers.splice(0).forEach(clearTimeout);
+    bezig = false; isOpen = false;
+    spel.classList.remove('opgelost');
+    kist.classList.remove('open', 'rol-op', 'schud');
+    scene.classList.remove('open');
+    slot.classList.remove('los', 'val', 'wiebel');
+    $('#herlees').hidden = true;
+    sluitBrief();
+    waarden.fill(0); waarden.forEach((_, i) => teken(i));
+    zetActief(0); zegt('');
+  }
+
+  // ---------- Brief ----------
+  function toonBrief() {
+    $('#aanhef').textContent = cfg.aanhef;
+    $('#bericht').textContent = cfg.bericht;
+    $('#ondertekening').textContent = cfg.ondertekening;
+    $('#brief').classList.add('toon');
+    setTimeout(() => $('#sluitBrief').focus({ preventScroll: true }), 900);
+  }
+  function sluitBrief() { $('#brief').classList.remove('toon'); }
+  $('#sluitBrief').addEventListener('click', sluitBrief);
+  $('#herlees').addEventListener('click', toonBrief);
+  $('#openKnop').addEventListener('click', probeer);
+
+  // ---------- Toetsenbord ----------
+  document.addEventListener('keydown', e => {
+    if (!$('#instellen').hidden) return;
+    if ($('#brief').classList.contains('toon')) { if (e.key === 'Escape') sluitBrief(); return; }
+    if (/^[0-9]$/.test(e.key)) { zet(actief, +e.key); zetActief(actief + 1); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'Backspace') { zetActief(actief - 1); e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { zetActief(actief + 1); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { verander(actief, +1); e.preventDefault(); }
+    else if (e.key === 'ArrowDown') { verander(actief, -1); e.preventDefault(); }
+    else if (e.key === 'Enter') { probeer(); e.preventDefault(); }
+  });
+
+  // ---------- Instellingen ----------
+  const form = $('#form');
+  function melding(t, soort) { const m = $('#melding'); m.textContent = t; m.className = 'melding ' + (soort || ''); }
+  function vulFormulier() {
+    ['code', 'titel', 'intro', 'aanhef', 'bericht', 'ondertekening'].forEach(k => form.elements[k].value = cfg[k]);
+    melding('');
+  }
+  function leesCode() { return form.elements.code.value.replace(/\D/g, ''); }
+
+  function route() {
+    const inst = location.hash === '#instellen';
+    $('#instellen').hidden = !inst;
+    if (inst) vulFormulier();
+  }
+  window.addEventListener('hashchange', route);
+  route();
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const code = leesCode();
+    if (code.length !== 8) { melding('De code moet precies 8 cijfers hebben (één voor elke letter A t/m H).', 'fout'); return; }
+    cfg = {
+      code,
+      titel: form.elements.titel.value.trim() || DEFAULTS.titel,
+      intro: form.elements.intro.value.trim(),
+      aanhef: form.elements.aanhef.value.trim(),
+      bericht: form.elements.bericht.value.trim(),
+      ondertekening: form.elements.ondertekening.value.trim()
+    };
+    form.elements.code.value = code;
+    toonTeksten(); sluitKist();
+    if (bewaar(cfg)) melding('Opgeslagen! ✔', 'goed');
+    else melding('Opslaan lukt niet in deze browser. Werkt wel tot je de pagina sluit — of pas de standaardwaarden bovenin het bestand aan.', 'fout');
+  });
+  $('#standaardKnop').addEventListener('click', () => {
+    if (!confirm('Alles terugzetten naar de standaardtekst en -code?')) return;
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    cfg = { ...DEFAULTS }; vulFormulier(); toonTeksten(); sluitKist();
+    melding('Teruggezet naar standaard.', 'goed');
+  });
+  $('#testKnop').addEventListener('click', () => { sluitKist(); melding('De kist is weer op slot.', 'goed'); });
+  $('#terugKnop').addEventListener('click', () => {
+    try { history.replaceState(null, '', location.pathname + location.search); }
+    catch (e) { location.hash = ''; }
+    route();
+  });
+  $('#printKnop').addEventListener('click', () => {
+    const code = leesCode();
+    if (code.length !== 8) { melding('Vul eerst een code van 8 cijfers in.', 'fout'); return; }
+    $('#kaartjes').innerHTML = LETTERS.map((L, i) =>
+      `<div class="kaart"><div class="kl">Cijfer ${L}</div><div class="kc">${code[i]}</div><div class="kv">Onthoud dit cijfer voor het slot van de kist!</div></div>`
+    ).join('');
+    window.print();
+  });
+
+  // Geheime ingang: houd de mijter 2 seconden ingedrukt
+  let houdTimer = null;
+  const mijter = $('#mijter');
+  mijter.addEventListener('pointerdown', () => { houdTimer = setTimeout(() => { location.hash = 'instellen'; }, 2000); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => mijter.addEventListener(ev, () => clearTimeout(houdTimer)));
+  mijter.addEventListener('contextmenu', e => e.preventDefault());
+})();
+</script>
+</body>
+</html>
