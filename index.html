@@ -386,16 +386,30 @@ main.opgelost .wielen, main.opgelost #openKnop{opacity:0;transform:scale(.9);poi
   const geldigeCode = c => new RegExp(`^[0-9]{${MIN},${MAX}}$`).test(c);
   const $ = s => document.querySelector(s);
 
+  // Codes die ooit de standaard waren: wie die nog opgeslagen heeft, krijgt de huidige standaard
+  const OUDE_STANDAARDCODES = ['58140273'];
+
+  // "A tot en met H" (of "A t/m H") in de uitleg wordt altijd {laatste}, zodat de letter meeloopt met de code
+  const maakLetterAutomatisch = t => String(t).replace(/(\bA\s+(?:tot\s+en\s+met|t\/m)\s+)[A-L]\b/g, '$1{laatste}');
+
   function laad() {
-    let c;
-    try { c = { ...DEFAULTS, ...(JSON.parse(localStorage.getItem(KEY) || 'null') || {}) }; }
-    catch (e) { c = { ...DEFAULTS }; }
+    let opgeslagen = {};
+    try { opgeslagen = JSON.parse(localStorage.getItem(KEY) || 'null') || {}; } catch (e) {}
+    const c = { ...DEFAULTS, ...opgeslagen };
     c.code = String(c.code);
-    if (!geldigeCode(c.code)) c.code = DEFAULTS.code;
+    if (!geldigeCode(c.code) || OUDE_STANDAARDCODES.includes(c.code)) c.code = DEFAULTS.code;
+    c.intro = maakLetterAutomatisch(c.intro);
     return c;
   }
+  // Alleen bewaren wat afwijkt van de standaard: de rest volgt dan vanzelf het bestand
   function bewaar(c) {
-    try { localStorage.setItem(KEY, JSON.stringify(c)); return true; } catch (e) { return false; }
+    const eigen = {};
+    Object.keys(DEFAULTS).forEach(k => { if (c[k] !== DEFAULTS[k]) eigen[k] = c[k]; });
+    try {
+      if (Object.keys(eigen).length) localStorage.setItem(KEY, JSON.stringify(eigen));
+      else localStorage.removeItem(KEY);
+      return true;
+    } catch (e) { return false; }
   }
   let cfg = laad();
 
@@ -647,12 +661,13 @@ main.opgelost .wielen, main.opgelost #openKnop{opacity:0;transform:scale(.9);poi
     cfg = {
       code,
       titel: form.elements.titel.value.trim() || DEFAULTS.titel,
-      intro: form.elements.intro.value.trim(),
+      intro: maakLetterAutomatisch(form.elements.intro.value.trim()),
       aanhef: form.elements.aanhef.value.trim(),
       bericht: form.elements.bericht.value.trim(),
       ondertekening: form.elements.ondertekening.value.trim()
     };
     form.elements.code.value = code;
+    form.elements.intro.value = cfg.intro;
     toonTeksten(); sluitKist();
     if (bewaar(cfg)) melding('Opgeslagen! ✔', 'goed');
     else melding('Opslaan lukt niet in deze browser. Werkt wel tot je de pagina sluit — of pas de standaardwaarden bovenin het bestand aan.', 'fout');
