@@ -25,6 +25,8 @@
   --w:min(300px, 76vw);
   --lidh:calc(var(--w) * .34);
   --bodyh:calc(var(--w) * .5);
+  --u:50px;      /* breedte van één cijferwiel; alles van een wiel schaalt hiermee */
+  --ray:640px;   /* grootte van de lichtstralen */
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -37,7 +39,7 @@ body{
   -webkit-tap-highlight-color:transparent;
 }
 button{font-family:inherit}
-#sterren{position:fixed;inset:0;pointer-events:none;z-index:0}
+#sterren{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:0}
 .ster{position:absolute;border-radius:50%;background:#fff;opacity:.2;animation:twinkle var(--d) ease-in-out infinite}
 @keyframes twinkle{50%{opacity:1}}
 
@@ -51,9 +53,9 @@ h1{font-family:'Berkshire Swash',Georgia,serif;font-weight:400;color:var(--gold)
 
 /* ---------- Scène met de kist ---------- */
 .scene{position:relative;height:calc(var(--lidh) + var(--bodyh) + 170px);display:flex;justify-content:center;align-items:flex-end;overflow-x:clip}
-.stralen{position:absolute;left:50%;bottom:calc(var(--bodyh) + 24px - 320px);width:640px;height:640px;margin-left:-320px;
+.stralen{position:absolute;left:50%;bottom:calc(var(--bodyh) + 24px - var(--ray) / 2);width:var(--ray);height:var(--ray);margin-left:calc(var(--ray) / -2);
          opacity:0;transform:scale(.3);transition:opacity 1.4s, transform 1.8s cubic-bezier(.2,.9,.3,1);pointer-events:none}
-.stralen i{position:absolute;inset:0;border-radius:50%;
+.stralen i{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;
            background:repeating-conic-gradient(rgba(255,214,110,.5) 0 7deg, transparent 7deg 18deg);
            -webkit-mask:radial-gradient(circle, #000 0, transparent 66%);mask:radial-gradient(circle, #000 0, transparent 66%);
            animation:draai 40s linear infinite}
@@ -68,7 +70,7 @@ h1{font-family:'Berkshire Swash',Georgia,serif;font-weight:400;color:var(--gold)
 .deksel{position:relative;height:var(--lidh);transform-origin:50% 100%;z-index:2;
         transition:transform .45s ease-in, opacity 0s .45s}
 .kist.open .deksel{transform:rotateX(90deg);opacity:0}
-.deksel .vlak{position:absolute;inset:0;border:4px solid var(--gold-d);border-radius:48% 48% 8px 8px / 95% 95% 8px 8px}
+.deksel .vlak{position:absolute;top:0;right:0;bottom:0;left:0;border:4px solid var(--gold-d);border-radius:48% 48% 8px 8px / 95% 95% 8px 8px}
 .binnen{position:absolute;left:0;right:0;top:calc(var(--lidh) * -.3);height:calc(var(--lidh) * 1.3);z-index:2;
         transform-origin:50% 100%;transform:rotateX(90deg);opacity:0;
         border:5px solid var(--gold-d);border-radius:14px 14px 4px 4px;
@@ -115,20 +117,21 @@ h1{font-family:'Berkshire Swash',Georgia,serif;font-weight:400;color:var(--gold)
     linear-gradient(#8f5226, #5a300f);
   box-shadow:inset 0 10px 18px rgba(0,0,0,.35), 0 12px 30px rgba(0,0,0,.5)}
 
-.slot{position:absolute;left:50%;top:calc(var(--lidh) - 30px);width:60px;z-index:6;transform:translateX(-50%);transform-origin:50% 0}
-.beugel{width:38px;height:38px;margin:0 auto -12px;border:9px solid #d4d8de;border-bottom:0;border-radius:22px 22px 0 0;
+/* Het slot is in em opgebouwd: 1em = 1/30 van de kistbreedte, zodat het meegroeit op een groot scherm */
+.slot{position:absolute;left:50%;font-size:calc(var(--w) / 30);top:calc(var(--lidh) - 3em);width:6em;z-index:6;transform:translateX(-50%);transform-origin:50% 0}
+.beugel{width:3.8em;height:3.8em;margin:0 auto -1.2em;border:.9em solid #d4d8de;border-bottom:0;border-radius:2.2em 2.2em 0 0;
         transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
-.slotlijf{position:relative;height:52px;border-radius:10px;border:2px solid #7a4e0c;
+.slotlijf{position:relative;height:5.2em;border-radius:1em;border:.2em solid #7a4e0c;
           background:linear-gradient(160deg,#ffe08a,#e0a83a 55%,#a26c16);
-          box-shadow:0 6px 14px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.6)}
-.slotlijf::before{content:'';position:absolute;left:50%;top:12px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:#3b230e}
-.slotlijf::after{content:'';position:absolute;left:50%;top:21px;width:6px;height:17px;margin-left:-3px;background:#3b230e;border-radius:0 0 3px 3px}
-.slot.los .beugel{transform:translateY(-14px)}
+          box-shadow:0 .6em 1.4em rgba(0,0,0,.45), inset 0 .2em 0 rgba(255,255,255,.6)}
+.slotlijf::before{content:'';position:absolute;left:50%;top:1.2em;width:1.3em;height:1.3em;margin-left:-.65em;border-radius:50%;background:#3b230e}
+.slotlijf::after{content:'';position:absolute;left:50%;top:2.1em;width:.6em;height:1.7em;margin-left:-.3em;background:#3b230e;border-radius:0 0 .3em .3em}
+.slot.los .beugel{transform:translateY(-1.4em)}
 .slot.val{animation:val 1s cubic-bezier(.5,0,.9,.6) forwards}
 @keyframes val{
   0%{transform:translateX(-50%)}
-  20%{transform:translate(-50%,-8px) rotate(-8deg)}
-  100%{transform:translate(-35%,150px) rotate(40deg);opacity:0}}
+  20%{transform:translate(-50%,-.8em) rotate(-8deg)}
+  100%{transform:translate(-35%,15em) rotate(40deg);opacity:0}}
 .slot.wiebel{animation:wiebel .5s}
 @keyframes wiebel{
   0%,100%{transform:translateX(-50%) rotate(0)}
@@ -146,15 +149,15 @@ h1{font-family:'Berkshire Swash',Georgia,serif;font-weight:400;color:var(--gold)
   75%{transform:translateX(-3px)}}
 
 /* ---------- Cijferwielen ---------- */
-.wielen{display:grid;grid-template-columns:repeat(var(--kol,8),auto);justify-content:center;gap:10px;margin:6px auto 22px;transition:opacity .6s, transform .6s}
+.wielen{display:grid;grid-template-columns:repeat(var(--kol,8),auto);justify-content:center;gap:calc(var(--u) * .2);margin:6px auto 22px;transition:opacity .6s, transform .6s}
 @media (max-width:560px){.wielen{grid-template-columns:repeat(var(--kol-m,4),auto);gap:12px 16px}}
-.wiel{display:flex;flex-direction:column;align-items:center;gap:5px}
-.wiel .letter{font-family:'Berkshire Swash',Georgia,serif;color:var(--gold);font-size:1.5rem;line-height:1;text-shadow:0 2px 0 var(--red-d)}
-.pijl{width:50px;height:36px;border:0;border-radius:10px;background:rgba(245,201,90,.15);color:var(--gold);font-size:1rem;cursor:pointer;touch-action:manipulation}
+.wiel{display:grid;justify-items:center;row-gap:calc(var(--u) * .1)}
+.wiel .letter{font-family:'Berkshire Swash',Georgia,serif;color:var(--gold);font-size:calc(var(--u) * .48);line-height:1;text-shadow:0 2px 0 var(--red-d)}
+.pijl{width:var(--u);height:calc(var(--u) * .72);padding:0;border:0;border-radius:calc(var(--u) * .2);background:rgba(245,201,90,.15);color:var(--gold);font-size:calc(var(--u) * .32);cursor:pointer;touch-action:manipulation}
 .pijl:hover{background:rgba(245,201,90,.3)}
 .pijl:active{transform:scale(.9)}
-.cijfer{position:relative;width:50px;height:66px;padding:0;border-radius:12px;overflow:hidden;cursor:pointer;touch-action:manipulation;
-        border:3px solid var(--gold-d);color:var(--ink);font:900 2.4rem/60px 'Nunito',system-ui,sans-serif;
+.cijfer{position:relative;width:var(--u);height:calc(var(--u) * 1.32);padding:0;border-radius:calc(var(--u) * .24);overflow:hidden;cursor:pointer;touch-action:manipulation;
+        border:3px solid var(--gold-d);color:var(--ink);font:900 calc(var(--u) * .77)/calc(var(--u) * 1.2) 'Nunito',system-ui,sans-serif;
         background:linear-gradient(#d4c094, #fff8e6 30%, #fff8e6 70%, #d4c094);
         box-shadow:inset 0 4px 8px rgba(0,0,0,.25), 0 4px 10px rgba(0,0,0,.4)}
 .cijfer span{display:block}
@@ -171,6 +174,8 @@ h1{font-family:'Berkshire Swash',Georgia,serif;font-weight:400;color:var(--gold)
 .status{min-height:1.6em;margin:16px 0 0;font-weight:700;color:var(--gold);font-size:1.08rem}
 main.opgelost .wielen, main.opgelost #openKnop{opacity:0;transform:scale(.9);pointer-events:none}
 #herlees{margin-top:-120px}
+.hint{display:none}
+
 
 /* ---------- Vallende pepernoten ---------- */
 .pepernoot,.snipper{position:fixed;top:-30px;z-index:40;pointer-events:none;animation:vallen linear forwards}
@@ -179,7 +184,7 @@ main.opgelost .wielen, main.opgelost #openKnop{opacity:0;transform:scale(.9);poi
 @keyframes vallen{to{transform:translateY(calc(100vh + 60px)) rotate(var(--r))}}
 
 /* ---------- De brief ---------- */
-.overlay{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(10,4,16,.72);
+.overlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(10,4,16,.72);
          -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .overlay[hidden]{display:none}
 #brief{opacity:0;pointer-events:none;transition:opacity .6s}
@@ -223,6 +228,35 @@ main.opgelost .wielen, main.opgelost #openKnop{opacity:0;transform:scale(.9);poi
 .melding.fout{color:var(--red)}
 .melding.goed{color:#2e7d32}
 
+/* ---------- Groot liggend scherm (TV, laptop): kist links, slot rechts, alles in één beeld ----------
+   Alle maten hangen hier af van de schermhoogte (vh), zodat het op elke TV-resolutie past. */
+@media (min-aspect-ratio: 4/3) and (min-width: 800px){
+  :root{--w:min(44vh, 38vw);--ray:min(110vh, 90vw)}
+  body{overflow:hidden}
+  main{max-width:none;height:100vh;padding:4vh 5vw;          /* ruime rand: TV's snijden de randen soms af */
+       display:grid;grid-template-columns:1fr 1fr;column-gap:3vw;align-items:center}
+  .links,.rechts{min-width:0}
+  .rechts{position:relative}
+  .mijter{width:auto;height:7vh;margin-bottom:1vh}
+  h1{font-size:min(6.4vh, 4.2vw);margin-bottom:1.4vh}
+  .intro{font-size:min(2.6vh, 1.7vw);max-width:none}
+  .scene{height:calc(var(--lidh) + var(--bodyh) + 16vh)}
+  .kist{margin-bottom:3vh}
+  .wielen{--u:min(9vh, calc((40vw - (var(--kol-tv, 6) - 1) * 1.6vw) / var(--kol-tv, 6)));
+          grid-template-columns:repeat(var(--kol-tv, 6), auto);gap:2.2vh 1.6vw;margin:0 auto 4vh}
+  .knop{font-size:min(3.2vh, 2vw);padding:1.6vh 4.5vh;border-width:.4vh}
+  .status{font-size:min(2.8vh, 1.8vw);margin-top:2.4vh}
+  .hint{display:block;margin:1.4vh 0 0;font-size:min(2vh, 1.3vw);opacity:.6}
+  #herlees{position:absolute;left:50%;top:50%;margin:0;white-space:nowrap;transform:translate(-50%,-50%)}
+  .brief-wrap{max-width:min(90vw, 110vh)}
+  .perkament{font-size:min(3.4vh, 2.2vw);padding:6vh 5vh 4vh}
+  .perkament h2{font-size:min(5vh, 3.2vw)}
+  .ondertekening{font-size:min(3.8vh, 2.4vw)}
+  .ondertekening svg{width:5vh;height:6vh}
+  .klein{font-size:min(2.6vh, 1.7vw);padding:1.2vh 3vh}
+  .geluid{width:6vh;height:6vh;font-size:3vh;top:2vh;right:2vw}
+}
+
 /* ---------- Printbare cijferkaartjes ---------- */
 #kaartjes{display:none}
 @media print{
@@ -242,6 +276,7 @@ main.opgelost .wielen, main.opgelost #openKnop{opacity:0;transform:scale(.9);poi
 <button class="geluid" id="geluid" type="button" aria-label="Geluid aan of uit">🔊</button>
 
 <main id="spel">
+ <div class="links">
   <svg class="mijter" id="mijter" viewBox="0 0 60 74" aria-hidden="true">
     <path d="M8 70 L8 32 C8 18 18 8 30 2 C42 8 52 18 52 32 L52 70 Z" fill="#c0141f" stroke="#f5c95a" stroke-width="3" stroke-linejoin="round"/>
     <path d="M8 60 H52" stroke="#f5c95a" stroke-width="6"/>
@@ -262,11 +297,15 @@ main.opgelost .wielen, main.opgelost #openKnop{opacity:0;transform:scale(.9);poi
       <div class="slot" id="slot"><div class="beugel"></div><div class="slotlijf"></div></div>
     </div>
   </div>
+ </div>
 
+ <div class="rechts">
   <div class="wielen" id="wielen" role="group" aria-label="Cijferslot"></div>
   <button class="knop" id="openKnop" type="button">Open de kist!</button>
   <button class="knop" id="herlees" type="button" hidden>📜 Lees de brief nog eens</button>
   <p class="status" id="status" aria-live="polite"></p>
+  <p class="hint">◀ ▶ kies een letter &nbsp;·&nbsp; ▲ ▼ verander het cijfer &nbsp;·&nbsp; OK opent de kist</p>
+ </div>
 </main>
 
 <!-- De brief die uit de kist komt -->
@@ -332,7 +371,7 @@ main.opgelost .wielen, main.opgelost #openKnop{opacity:0;transform:scale(.9);poi
   // ===================== STANDAARDINSTELLINGEN =====================
   // Je kunt deze hier aanpassen, of via de pagina met #instellen.
   const DEFAULTS = {
-    code: '58140273',
+    code: '581402739164',
     titel: 'De Schatkist van Sinterklaas',
     intro: 'Sinterklaas en Piet hebben overal in huis cijfers verstopt. Vind de cijfers A tot en met {laatste}, zet ze op het slot en open de kist!',
     aanhef: 'Lieve kinderen,',
@@ -414,12 +453,13 @@ main.opgelost .wielen, main.opgelost #openKnop{opacity:0;transform:scale(.9);poi
 
   function bouwWielen() {
     const n = cfg.code.length, el = $('#wielen');
-    el.replaceChildren();
+    el.textContent = '';
     waarden = Array(n).fill(0);
     wielen = waarden.map((_, i) => maakWiel(LETTERS[i], i));
-    // Kolommen: breed scherm max. 10 naast elkaar, telefoon max. 5 naast elkaar
+    // Kolommen: breed scherm max. 10 naast elkaar, telefoon max. 5, TV-layout max. 6 (dus 12 = 2 rijen van 6)
     el.style.setProperty('--kol', n <= 10 ? n : Math.ceil(n / 2));
     el.style.setProperty('--kol-m', Math.ceil(n / Math.ceil(n / 5)));
+    el.style.setProperty('--kol-tv', n <= 6 ? n : Math.ceil(n / 2));
     el.setAttribute('aria-label', `Cijferslot A tot en met ${LETTERS[n - 1]}`);
     zetActief(0);
   }
@@ -449,7 +489,7 @@ main.opgelost .wielen, main.opgelost #openKnop{opacity:0;transform:scale(.9);poi
     span.textContent = waarden[i];
     if (richting) span.className = richting > 0 ? 'op' : 'neer';
     const c = wielen[i].querySelector('.cijfer');
-    c.replaceChildren(span);
+    c.textContent = ''; c.appendChild(span);
     c.setAttribute('aria-label', `Cijfer ${LETTERS[i]}: ${waarden[i]}`);
   }
   function verander(i, d) {
@@ -554,7 +594,11 @@ main.opgelost .wielen, main.opgelost #openKnop{opacity:0;transform:scale(.9);poi
   // ---------- Toetsenbord ----------
   document.addEventListener('keydown', e => {
     if (!$('#instellen').hidden) return;
-    if ($('#brief').classList.contains('toon')) { if (e.key === 'Escape') sluitBrief(); return; }
+    // Brief open: Esc of de terug-knop van de TV-afstandsbediening sluit hem (OK drukt op "Sluiten", dat heeft focus)
+    if ($('#brief').classList.contains('toon')) {
+      if (['Escape', 'Backspace', 'GoBack', 'BrowserBack'].includes(e.key) || e.keyCode === 461 || e.keyCode === 10009) { sluitBrief(); e.preventDefault(); }
+      return;
+    }
     if (/^[0-9]$/.test(e.key)) { zet(actief, +e.key); zetActief(actief + 1); e.preventDefault(); }
     else if (e.key === 'ArrowLeft' || e.key === 'Backspace') { zetActief(actief - 1); e.preventDefault(); }
     else if (e.key === 'ArrowRight') { zetActief(actief + 1); e.preventDefault(); }
