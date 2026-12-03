@@ -146,8 +146,8 @@ h1{font-family:'Berkshire Swash',Georgia,serif;font-weight:400;color:var(--gold)
   75%{transform:translateX(-3px)}}
 
 /* ---------- Cijferwielen ---------- */
-.wielen{display:grid;grid-template-columns:repeat(8,auto);justify-content:center;gap:10px;margin:6px auto 22px;transition:opacity .6s, transform .6s}
-@media (max-width:560px){.wielen{grid-template-columns:repeat(4,auto);gap:12px 16px}}
+.wielen{display:grid;grid-template-columns:repeat(var(--kol,8),auto);justify-content:center;gap:10px;margin:6px auto 22px;transition:opacity .6s, transform .6s}
+@media (max-width:560px){.wielen{grid-template-columns:repeat(var(--kol-m,4),auto);gap:12px 16px}}
 .wiel{display:flex;flex-direction:column;align-items:center;gap:5px}
 .wiel .letter{font-family:'Berkshire Swash',Georgia,serif;color:var(--gold);font-size:1.5rem;line-height:1;text-shadow:0 2px 0 var(--red-d)}
 .pijl{width:50px;height:36px;border:0;border-radius:10px;background:rgba(245,201,90,.15);color:var(--gold);font-size:1rem;cursor:pointer;touch-action:manipulation}
@@ -212,7 +212,10 @@ main.opgelost .wielen, main.opgelost #openKnop{opacity:0;transform:scale(.9);poi
 .paneel input:focus,.paneel textarea:focus{outline:none;border-color:var(--red)}
 .paneel textarea{min-height:130px;resize:vertical}
 #fCode{font:900 1.6rem 'Nunito',monospace;letter-spacing:.35em}
-.codehulp{display:grid;grid-template-columns:repeat(8,1fr);text-align:center;font-weight:900;color:var(--red-d);margin-top:4px;letter-spacing:0}
+.codehulp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-height:1.6em}
+.codehulp span{display:inline-flex;gap:5px;align-items:baseline;padding:3px 9px;border-radius:8px;background:#f3e4c0;font-weight:900;color:var(--red-d)}
+.codehulp b{color:var(--ink)}
+.paneel .tip{display:block;font-size:.85rem;opacity:.7;margin-top:4px}
 .paneel .rij{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .paneel .rij button{font:700 1rem 'Nunito',system-ui,sans-serif;padding:10px 16px;border-radius:10px;cursor:pointer;border:2px solid var(--gold-d);background:#fff;color:var(--ink)}
 .paneel .rij button.hoofd{background:var(--red);border-color:var(--red-d);color:#fff}
@@ -260,7 +263,7 @@ main.opgelost .wielen, main.opgelost #openKnop{opacity:0;transform:scale(.9);poi
     </div>
   </div>
 
-  <div class="wielen" id="wielen" role="group" aria-label="Cijferslot A tot en met H"></div>
+  <div class="wielen" id="wielen" role="group" aria-label="Cijferslot"></div>
   <button class="knop" id="openKnop" type="button">Open de kist!</button>
   <button class="knop" id="herlees" type="button" hidden>📜 Lees de brief nog eens</button>
   <p class="status" id="status" aria-live="polite"></p>
@@ -287,19 +290,20 @@ main.opgelost .wielen, main.opgelost #openKnop{opacity:0;transform:scale(.9);poi
 
 <!-- Instellingen voor ouders: open met #instellen -->
 <div class="overlay" id="instellen" hidden>
-  <form class="paneel" id="form" autocomplete="off">
+  <form class="paneel" id="form" autocomplete="off" novalidate>
     <h2>Instellingen voor Sint &amp; Piet</h2>
     <p class="uitleg">Wordt alleen op dit apparaat bewaard. Laat de kinderen niet meekijken!</p>
 
-    <label for="fCode">Geheime code <small>(8 cijfers, voor A t/m H)</small></label>
-    <input id="fCode" name="code" inputmode="numeric" maxlength="8" pattern="[0-9]{8}">
-    <div class="codehulp" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span></div>
+    <label for="fCode">Geheime code <small>(2 tot 12 cijfers — zoveel cijfers, zoveel wielen)</small></label>
+    <input id="fCode" name="code" inputmode="numeric" maxlength="12" pattern="[0-9]{2,12}">
+    <div class="codehulp" id="codehulp" aria-live="polite"></div>
 
     <label for="fTitel">Titel</label>
     <input id="fTitel" name="titel">
 
     <label for="fIntro">Uitleg voor de kinderen</label>
     <textarea id="fIntro" name="intro" style="min-height:80px"></textarea>
+    <small class="tip">Tip: schrijf {laatste} en de pagina zet daar automatisch de laatste letter neer (bijv. H bij 8 cijfers).</small>
 
     <label for="fAanhef">Aanhef van de brief</label>
     <input id="fAanhef" name="aanhef">
@@ -330,7 +334,7 @@ main.opgelost .wielen, main.opgelost #openKnop{opacity:0;transform:scale(.9);poi
   const DEFAULTS = {
     code: '58140273',
     titel: 'De Schatkist van Sinterklaas',
-    intro: 'Sinterklaas en Piet hebben overal in huis cijfers verstopt. Vind de cijfers A tot en met H, zet ze op het slot en open de kist!',
+    intro: 'Sinterklaas en Piet hebben overal in huis cijfers verstopt. Vind de cijfers A tot en met {laatste}, zet ze op het slot en open de kist!',
     aanhef: 'Lieve kinderen,',
     bericht: 'Wat knap dat jullie alle cijfers hebben gevonden!\n\nPiet heeft de zak met cadeautjes verstopt achter de gordijnen in de woonkamer.\n\nVeel plezier met uitpakken en een fijne pakjesavond!',
     ondertekening: 'Sint & Piet'
@@ -338,12 +342,18 @@ main.opgelost .wielen, main.opgelost #openKnop{opacity:0;transform:scale(.9);poi
   // =================================================================
 
   const KEY = 'sinterklaas-schatkist-v1';
-  const LETTERS = ['A','B','C','D','E','F','G','H'];
+  const LETTERS = 'ABCDEFGHIJKL'.split('');   // maximaal 12 cijfers
+  const MIN = 2, MAX = LETTERS.length;
+  const geldigeCode = c => new RegExp(`^[0-9]{${MIN},${MAX}}$`).test(c);
   const $ = s => document.querySelector(s);
 
   function laad() {
-    try { return { ...DEFAULTS, ...(JSON.parse(localStorage.getItem(KEY) || 'null') || {}) }; }
-    catch (e) { return { ...DEFAULTS }; }
+    let c;
+    try { c = { ...DEFAULTS, ...(JSON.parse(localStorage.getItem(KEY) || 'null') || {}) }; }
+    catch (e) { c = { ...DEFAULTS }; }
+    c.code = String(c.code);
+    if (!geldigeCode(c.code)) c.code = DEFAULTS.code;
+    return c;
   }
   function bewaar(c) {
     try { localStorage.setItem(KEY, JSON.stringify(c)); return true; } catch (e) { return false; }
@@ -392,17 +402,29 @@ main.opgelost .wielen, main.opgelost #openKnop{opacity:0;transform:scale(.9);poi
   // ---------- Teksten ----------
   function toonTeksten() {
     $('#titel').textContent = cfg.titel;
-    $('#intro').textContent = cfg.intro;
+    $('#intro').textContent = cfg.intro.replace(/\{laatste\}/g, LETTERS[cfg.code.length - 1]);
     document.title = cfg.titel;
   }
   toonTeksten();
 
-  // ---------- Cijferwielen ----------
+  // ---------- Cijferwielen (aantal = lengte van de code) ----------
   const spel = $('#spel'), kist = $('#kist'), scene = $('#scene'), slot = $('#slot');
-  const waarden = LETTERS.map(() => 0);
+  let waarden = [], wielen = [];
   let actief = 0, bezig = false, isOpen = false;
 
-  const wielen = LETTERS.map((L, i) => {
+  function bouwWielen() {
+    const n = cfg.code.length, el = $('#wielen');
+    el.replaceChildren();
+    waarden = Array(n).fill(0);
+    wielen = waarden.map((_, i) => maakWiel(LETTERS[i], i));
+    // Kolommen: breed scherm max. 10 naast elkaar, telefoon max. 5 naast elkaar
+    el.style.setProperty('--kol', n <= 10 ? n : Math.ceil(n / 2));
+    el.style.setProperty('--kol-m', Math.ceil(n / Math.ceil(n / 5)));
+    el.setAttribute('aria-label', `Cijferslot A tot en met ${LETTERS[n - 1]}`);
+    zetActief(0);
+  }
+
+  function maakWiel(L, i) {
     const w = document.createElement('div');
     w.className = 'wiel';
     w.innerHTML =
@@ -416,10 +438,10 @@ main.opgelost .wielen, main.opgelost #openKnop{opacity:0;transform:scale(.9);poi
     neer.addEventListener('click', () => { zetActief(i); verander(i, -1); });
     $('#wielen').appendChild(w);
     return w;
-  });
+  }
 
   function zetActief(i) {
-    actief = Math.max(0, Math.min(7, i));
+    actief = Math.max(0, Math.min(wielen.length - 1, i));
     wielen.forEach((w, j) => w.classList.toggle('actief', j === actief));
   }
   function teken(i, richting) {
@@ -440,7 +462,7 @@ main.opgelost .wielen, main.opgelost #openKnop{opacity:0;transform:scale(.9);poi
     const d = v >= waarden[i] ? 1 : -1;
     waarden[i] = v; teken(i, d); sfx.tik(); zegt('');
   }
-  zetActief(0);
+  bouwWielen();
 
   function zegt(t) { $('#status').textContent = t; }
 
@@ -513,8 +535,7 @@ main.opgelost .wielen, main.opgelost #openKnop{opacity:0;transform:scale(.9);poi
     slot.classList.remove('los', 'val', 'wiebel');
     $('#herlees').hidden = true;
     sluitBrief();
-    waarden.fill(0); waarden.forEach((_, i) => teken(i));
-    zetActief(0); zegt('');
+    bouwWielen(); zegt('');
   }
 
   // ---------- Brief ----------
@@ -547,9 +568,25 @@ main.opgelost .wielen, main.opgelost #openKnop{opacity:0;transform:scale(.9);poi
   function melding(t, soort) { const m = $('#melding'); m.textContent = t; m.className = 'melding ' + (soort || ''); }
   function vulFormulier() {
     ['code', 'titel', 'intro', 'aanhef', 'bericht', 'ondertekening'].forEach(k => form.elements[k].value = cfg[k]);
+    toonCodehulp();
     melding('');
   }
-  function leesCode() { return form.elements.code.value.replace(/\D/g, ''); }
+  function leesCode() { return form.elements.code.value.replace(/\D/g, '').slice(0, MAX); }
+  const codeFout = `De code moet ${MIN} tot ${MAX} cijfers hebben (A t/m ${LETTERS[MAX - 1]}).`;
+
+  // Laat onder het codeveld zien welke letter bij welk cijfer hoort
+  function toonCodehulp() {
+    const code = leesCode();
+    $('#codehulp').innerHTML = code
+      ? [...code].map((c, i) => `<span>${LETTERS[i]} <b>${c}</b></span>`).join('') +
+        `<span style="background:none">${code.length} ${code.length === 1 ? 'cijfer' : 'cijfers'}</span>`
+      : '';
+  }
+  form.elements.code.addEventListener('input', () => {
+    const schoon = leesCode();
+    if (form.elements.code.value !== schoon) form.elements.code.value = schoon;
+    toonCodehulp();
+  });
 
   function route() {
     const inst = location.hash === '#instellen';
@@ -562,7 +599,7 @@ main.opgelost .wielen, main.opgelost #openKnop{opacity:0;transform:scale(.9);poi
   form.addEventListener('submit', e => {
     e.preventDefault();
     const code = leesCode();
-    if (code.length !== 8) { melding('De code moet precies 8 cijfers hebben (één voor elke letter A t/m H).', 'fout'); return; }
+    if (!geldigeCode(code)) { melding(codeFout, 'fout'); return; }
     cfg = {
       code,
       titel: form.elements.titel.value.trim() || DEFAULTS.titel,
@@ -590,9 +627,9 @@ main.opgelost .wielen, main.opgelost #openKnop{opacity:0;transform:scale(.9);poi
   });
   $('#printKnop').addEventListener('click', () => {
     const code = leesCode();
-    if (code.length !== 8) { melding('Vul eerst een code van 8 cijfers in.', 'fout'); return; }
-    $('#kaartjes').innerHTML = LETTERS.map((L, i) =>
-      `<div class="kaart"><div class="kl">Cijfer ${L}</div><div class="kc">${code[i]}</div><div class="kv">Onthoud dit cijfer voor het slot van de kist!</div></div>`
+    if (!geldigeCode(code)) { melding(codeFout, 'fout'); return; }
+    $('#kaartjes').innerHTML = [...code].map((c, i) =>
+      `<div class="kaart"><div class="kl">Cijfer ${LETTERS[i]}</div><div class="kc">${c}</div><div class="kv">Onthoud dit cijfer voor het slot van de kist!</div></div>`
     ).join('');
     window.print();
   });
