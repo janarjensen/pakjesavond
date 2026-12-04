@@ -250,7 +250,9 @@ main.opgelost .wielen, main.opgelost #openKnop{opacity:0;transform:scale(.9);poi
   .hint{display:block;margin:1.4vh 0 0;font-size:min(2vh, 1.3vw);opacity:.6}
   #herlees{position:absolute;left:50%;top:50%;margin:0;white-space:nowrap;transform:translate(-50%,-50%)}
   .brief-wrap{max-width:min(90vw, 110vh)}
-  .perkament{font-size:min(3.4vh, 2.2vw);padding:6vh 5vh 4vh}
+  .perkament{font-size:min(3.4vh, 2.2vw);line-height:1.45;padding:4.5vh 5vh 3vh}
+  .ondertekening{margin-top:1.5vh}
+  .brief-knoppen{margin-top:1.5vh}
   .perkament h2{font-size:min(5vh, 3.2vw)}
   .ondertekening{font-size:min(3.8vh, 2.4vw)}
   .ondertekening svg{width:5vh;height:6vh}
@@ -375,9 +377,20 @@ main.opgelost .wielen, main.opgelost #openKnop{opacity:0;transform:scale(.9);poi
     code: '581402739164',
     titel: 'De Schatkist van Sinterklaas',
     intro: 'Sinterklaas en Piet hebben overal in huis cijfers verstopt. Vind de cijfers A tot en met {laatste}, zet ze op het slot en open de kist!',
-    aanhef: 'Lieve kinderen,',
-    bericht: 'Wat knap dat jullie alle cijfers hebben gevonden!\n\nPiet heeft de zak met cadeautjes verstopt achter de gordijnen in de woonkamer.\n\nVeel plezier met uitpakken en een fijne pakjesavond!',
-    ondertekening: 'Sint & Piet'
+    aanhef: 'Hoera, Elodie en Oskar!',
+    bericht: [
+      'De kist is open, wat een feest!',
+      'Wat zijn jullie knappe speurders geweest!',
+      'Twaalf raadsels opgelost, heel goed gedaan,',
+      'nu mogen jullie naar de cadeautjes gaan.',
+      'Jullie knutselden zelf, met lijm en schaar,',
+      'een stoomboot voor Sint, en die staat al klaar.',
+      'Piet dacht: "Die boot is veel te fijn,',
+      'daar moeten de pakjes in zijn!"',
+      'Dus kijk maar gauw in jullie eigen boot:',
+      'daar liggen de cadeaus, klein en groot!'
+    ].join('\n'),
+    ondertekening: 'Adios, Sint en Pieten'
   };
   // =================================================================
 
