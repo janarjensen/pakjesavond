@@ -224,7 +224,7 @@ main.opgelost .wielen, main.opgelost #openKnop{opacity:0;transform:scale(.9);poi
 .paneel .tip{display:block;font-size:.85rem;opacity:.7;margin-top:4px}
 .paneel .rij{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .paneel .rij button{font:700 1rem 'Nunito',system-ui,sans-serif;padding:10px 16px;border-radius:10px;cursor:pointer;border:2px solid var(--gold-d);background:#fff;color:var(--ink)}
-.paneel .rij button.hoofd{background:var(--red);border-color:var(--red-d);color:#fff}
+.paneel .rij button.hoofd,.paneel .rij button.zeker{background:var(--red);border-color:var(--red-d);color:#fff}
 .melding{min-height:1.4em;margin:12px 0 0;font-weight:700}
 .melding.fout{color:var(--red)}
 .melding.goed{color:#2e7d32}
@@ -686,8 +686,24 @@ main.opgelost .wielen, main.opgelost #openKnop{opacity:0;transform:scale(.9);poi
     if (bewaar(cfg)) melding('Opgeslagen! ✔', 'goed');
     else melding('Opslaan lukt niet in deze browser. Werkt wel tot je de pagina sluit — of pas de standaardwaarden bovenin het bestand aan.', 'fout');
   });
-  $('#standaardKnop').addEventListener('click', () => {
-    if (!confirm('Alles terugzetten naar de standaardtekst en -code?')) return;
+  // Geen popup om te bevestigen (TV-browsers blokkeren die): de eerste klik vraagt "zeker weten?",
+  // pas een tweede klik binnen 6 seconden zet alles terug.
+  const standaardKnop = $('#standaardKnop');
+  let standaardTimer = null;
+  function standaardRust() {
+    clearTimeout(standaardTimer); standaardTimer = null;
+    standaardKnop.textContent = 'Standaard';
+    standaardKnop.classList.remove('zeker');
+  }
+  standaardKnop.addEventListener('click', () => {
+    if (!standaardTimer) {
+      standaardKnop.textContent = 'Zeker weten? Klik nog eens';
+      standaardKnop.classList.add('zeker');
+      melding('Klik binnen 6 seconden nog een keer op de knop om alles terug te zetten naar de standaardtekst en -code.', 'fout');
+      standaardTimer = setTimeout(() => { standaardRust(); melding(''); }, 6000);
+      return;
+    }
+    standaardRust();
     try { localStorage.removeItem(KEY); } catch (e) {}
     cfg = { ...DEFAULTS }; vulFormulier(); toonTeksten(); sluitKist();
     melding('Teruggezet naar standaard.', 'goed');
