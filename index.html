@@ -10,8 +10,9 @@
 <style>
 /* =====================================================================
    De Schatkist van Sinterklaas
-   Ouders: open deze pagina met  #instellen  achter de link (of houd de
-   mijter bovenaan 2 seconden ingedrukt) om de code en de brief aan te passen.
+   Ouders: open deze pagina met  #instellen  achter de link (of klik 4 keer
+   snel op de mijter bovenaan, of houd hem 2 seconden ingedrukt) om de code
+   en de brief aan te passen.
    ===================================================================== */
 :root{
   --night:#150a1e;
@@ -44,7 +45,7 @@ button{font-family:inherit}
 @keyframes twinkle{50%{opacity:1}}
 
 main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:24px 16px 40px;text-align:center}
-.mijter{width:52px;height:64px;display:block;margin:0 auto 6px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.mijter{width:52px;height:64px;display:block;margin:0 auto 6px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 h1{font-family:'Berkshire Swash',Georgia,serif;font-weight:400;color:var(--gold);font-size:clamp(1.8rem,6vw,2.8rem);margin:0 0 10px;line-height:1.15;
    text-shadow:0 3px 0 var(--red-d),0 0 24px rgba(245,201,90,.35)}
 .intro{max-width:520px;margin:0 auto;font-size:1.08rem;line-height:1.5;opacity:.92}
@@ -693,10 +694,21 @@ main.opgelost .wielen, main.opgelost #openKnop{opacity:0;transform:scale(.9);poi
     window.print();
   });
 
-  // Geheime ingang: houd de mijter 2 seconden ingedrukt
-  let houdTimer = null;
   const mijter = $('#mijter');
-  mijter.addEventListener('pointerdown', () => { houdTimer = setTimeout(() => { location.hash = 'instellen'; }, 2000); });
+  const naarInstellingen = () => { location.hash = 'instellen'; };
+
+  // Geheime ingang 1: klik 4 keer binnen 2 seconden op de mijter (werkt ook met de cursor van een TV-browser)
+  let klikken = [];
+  mijter.addEventListener('click', () => {
+    const nu = Date.now();
+    klikken = klikken.filter(t => nu - t < 2000);
+    klikken.push(nu);
+    if (klikken.length >= 4) { klikken = []; naarInstellingen(); }
+  });
+
+  // Geheime ingang 2: houd de mijter 2 seconden ingedrukt (handig op telefoon/tablet)
+  let houdTimer = null;
+  mijter.addEventListener('pointerdown', () => { clearTimeout(houdTimer); houdTimer = setTimeout(naarInstellingen, 2000); });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => mijter.addEventListener(ev, () => clearTimeout(houdTimer)));
   mijter.addEventListener('contextmenu', e => e.preventDefault());
 })();
